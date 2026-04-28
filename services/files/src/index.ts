@@ -17,7 +17,9 @@ app.register(cors, { origin: true });
 app.register(multipart, { limits: { fileSize: maxFileSizeMb * 1024 * 1024 } });
 
 app.register(async (instance) => { await fileRoutes(instance, pool); });
-app.get('/health', async () => ({ status: 'ok', service: 'files' }));
+const healthResponse = () => ({ name: 'files', status: 'running', timestamp: new Date().toISOString() });
+app.get('/', async () => healthResponse());
+app.get('/health', async () => healthResponse());
 
 const port = Number(process.env.PORT) || 3004;
 app.listen({ port, host: '0.0.0.0' }, (err) => {

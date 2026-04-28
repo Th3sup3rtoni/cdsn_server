@@ -12,7 +12,9 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 app.register(cors, { origin: true });
 app.register(async (instance) => { await analysisRoutes(instance, pool); });
-app.get('/health', async () => ({ status: 'ok', service: 'analysis' }));
+const healthResponse = () => ({ name: 'analysis', status: 'running', timestamp: new Date().toISOString() });
+app.get('/', async () => healthResponse());
+app.get('/health', async () => healthResponse());
 
 const port = Number(process.env.PORT) || 3006;
 app.listen({ port, host: '0.0.0.0' }, (err) => {

@@ -16,7 +16,9 @@ app.register(async (instance) => {
   await projectRoutes(instance, pool);
 });
 
-app.get('/health', async () => ({ status: 'ok', service: 'projects' }));
+const healthResponse = () => ({ name: 'projects', status: 'running', timestamp: new Date().toISOString() });
+app.get('/', async () => healthResponse());
+app.get('/health', async () => healthResponse());
 
 const port = Number(process.env.PORT) || 3001;
 app.listen({ port, host: '0.0.0.0' }, (err) => {

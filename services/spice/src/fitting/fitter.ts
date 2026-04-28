@@ -1,7 +1,6 @@
-import { nelderMead } from './nelderMead';
-import { differentialEvolution } from './differentialEvolution';
-import { getModelFunctions, Point } from './models';
-import LM from 'ml-levenberg-marquardt';
+import { nelderMead } from './nelderMead.js';
+import { differentialEvolution } from './differentialEvolution.js';
+import { getModelFunctions, Point } from './models.js';
 
 export type Algorithm = 'nelder-mead' | 'lm' | 'de';
 
@@ -37,37 +36,17 @@ export function fitModel(
     cost = res.cost;
     iterations = res.iterations;
   } else if (algorithm === 'lm') {
-    // LM needs parametric function: f(x, params) -> y
-    // We adapt using the model equations directly
-    const xs = points.map((p) => p.v);
-    const ys = points.map((p) => p.i);
-
     try {
-      const lmResult = LM(
-        { x: xs, y: ys },
-        (params) => (x: number) => {
-          try {
-            const val = fitModelPoint(modelType, x, params);
-            return isFinite(val) ? val : 0;
-          } catch {
-            return 0;
-          }
-        },
-        {
-          initialValues: defaultStart,
-          maxIterations: 500,
-          errorTolerance: 1e-8,
-          gradientDifference: 1e-8,
-          damping: 1.5,
-          dampingStepUp: 11,
-          dampingStepDown: 9,
-        }
+      const lmResult = levenbergMarquardt(
+        points,
+        (x, params) => fitModelPoint(modelType, x, params),
+        defaultStart,
+        { maxIterations: 500, errorTolerance: 1e-8, gradientDifference: 1e-8, damping: 1.5 }
       );
-      rawParams = lmResult.parameterValues;
-      cost = lmResult.parameterError;
-      iterations = lmResult.iterationNumber;
+      rawParams = lmResult.params;
+      cost = lmResult.cost;
+      iterations = lmResult.iterations;
     } catch {
-      // Fallback to Nelder-Mead if LM fails
       const res = nelderMead(boundFn, defaultStart, { maxIter: 2000 });
       rawParams = res.params;
       cost = res.cost;
@@ -87,6 +66,85 @@ export function fitModel(
     cost,
     iterations,
   };
+}
+
+function levenbergMarquardt(
+  points: Point[],
+  fn: (x: number, params: number[]) => number,
+  initialParams: number[],
+  opts: { maxIterations: number; errorTolerance: number; gradientDifference: number; damping: number }
+): { params: number[]; cost: number; iterations: number } {
+  const { maxIterations, errorTolerance, gradientDifference, damping: dampingInit } = opts;
+  const n = points.length;
+  const m = initialParams.length;
+  let params = [...initialParams];
+  let lambda = dampingInit;
+
+  const residuals = (p: number[]) => points.map(pt => pt.i - fn(pt.v, p));
+  const sse = (r: number[]) => r.reduce((s, v) => s + v * v, 0);
+
+  let r = residuals(params);
+  let cost = sse(r);
+  let iter = 0;
+
+  for (; iter < maxIterations; iter++) {
+    // Jacobian via finite differences
+    const J: number[][] = Array.from({ length: n }, () => new Array(m).fill(0));
+    for (let j = 0; j < m; j++) {
+      const dp = [...params];
+      dp[j] += gradientDifference;
+      const rp = residuals(dp);
+      for (let i = 0; i < n; i++) J[i][j] = (rp[i] - r[i]) / gradientDifference;
+    }
+
+    // JtJ and Jtr
+    const JtJ: number[][] = Array.from({ length: m }, () => new Array(m).fill(0));
+    const Jtr: number[] = new Array(m).fill(0);
+    for (let i = 0; i < n; i++) {
+      for (let a = 0; a < m; a++) {
+        Jtr[a] += J[i][a] * r[i];
+        for (let b = 0; b < m; b++) JtJ[a][b] += J[i][a] * J[i][b];
+      }
+    }
+
+    // (JtJ + lambda*diag) * delta = Jtr  — solve via Gaussian elimination
+    const A: number[][] = JtJ.map((row, a) => row.map((v, b) => a === b ? v + lambda * v + 1e-10 : v));
+    const rhs = [...Jtr];
+    for (let col = 0; col < m; col++) {
+      let pivot = col;
+      for (let row = col + 1; row < m; row++) if (Math.abs(A[row][col]) > Math.abs(A[pivot][col])) pivot = row;
+      [A[col], A[pivot]] = [A[pivot], A[col]];
+      [rhs[col], rhs[pivot]] = [rhs[pivot], rhs[col]];
+      if (Math.abs(A[col][col]) < 1e-14) continue;
+      for (let row = col + 1; row < m; row++) {
+        const f = A[row][col] / A[col][col];
+        rhs[row] -= f * rhs[col];
+        for (let k = col; k < m; k++) A[row][k] -= f * A[col][k];
+      }
+    }
+    const delta = new Array(m).fill(0);
+    for (let row = m - 1; row >= 0; row--) {
+      let s = rhs[row];
+      for (let k = row + 1; k < m; k++) s -= A[row][k] * delta[k];
+      delta[row] = Math.abs(A[row][row]) > 1e-14 ? s / A[row][row] : 0;
+    }
+
+    const newParams = params.map((p, j) => p + delta[j]);
+    const newR = residuals(newParams);
+    const newCost = sse(newR);
+
+    if (newCost < cost) {
+      params = newParams;
+      r = newR;
+      cost = newCost;
+      lambda /= 3;
+      if (Math.sqrt(delta.reduce((s, d) => s + d * d, 0)) < errorTolerance) break;
+    } else {
+      lambda *= 3;
+    }
+  }
+
+  return { params, cost, iterations: iter };
 }
 
 function fitModelPoint(modelType: string, v: number, params: number[]): number {

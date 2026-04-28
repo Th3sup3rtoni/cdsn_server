@@ -12,7 +12,9 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 app.register(cors, { origin: true });
 app.register(async (instance) => { await arduinoRoutes(instance, pool); });
-app.get('/health', async () => ({ status: 'ok', service: 'arduino' }));
+const healthResponse = () => ({ name: 'arduino', status: 'running', timestamp: new Date().toISOString() });
+app.get('/', async () => healthResponse());
+app.get('/health', async () => healthResponse());
 
 const port = Number(process.env.PORT) || 3007;
 app.listen({ port, host: '0.0.0.0' }, (err) => {

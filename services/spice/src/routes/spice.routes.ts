@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { Pool } from 'pg';
-import * as q from '../db/spice.queries';
-import { fitModel, Algorithm } from '../fitting/fitter';
+import * as q from '../db/spice.queries.js';
+import { fitModel, Algorithm } from '../fitting/fitter.js';
 
 export async function spiceRoutes(app: FastifyInstance, pool: Pool) {
   // Models
