@@ -1,6 +1,6 @@
-import { nelderMead } from './nelderMead.js';
-import { differentialEvolution } from './differentialEvolution.js';
-import { getModelFunctions, Point } from './models.js';
+import { nelderMead } from './nelderMead';
+import { differentialEvolution } from './differentialEvolution';
+import { getModelFunctions, Point } from './models';
 
 export type Algorithm = 'nelder-mead' | 'lm' | 'de';
 

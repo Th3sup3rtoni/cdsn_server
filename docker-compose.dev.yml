@@ -33,15 +33,16 @@ services:
 
   projects:
     build:
-      context: ./services/projects
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: services/projects/Dockerfile.dev
     container_name: cdsn-projects-dev
     restart: unless-stopped
     environment:
       PORT: 3001
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/cdsn
     volumes:
-      - ./services/projects/src:/app/src
+      - ./services/projects/src:/app/services/projects/src
+      - ./core/src:/app/core/src
     ports:
       - '3001:3001'
     networks:
@@ -52,15 +53,16 @@ services:
 
   library:
     build:
-      context: ./services/library
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: services/library/Dockerfile.dev
     container_name: cdsn-library-dev
     restart: unless-stopped
     environment:
       PORT: 3002
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/cdsn
     volumes:
-      - ./services/library/src:/app/src
+      - ./services/library/src:/app/services/library/src
+      - ./core/src:/app/core/src
     ports:
       - '3002:3002'
     networks:
@@ -71,15 +73,16 @@ services:
 
   spice:
     build:
-      context: ./services/spice
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: services/spice/Dockerfile.dev
     container_name: cdsn-spice-dev
     restart: unless-stopped
     environment:
       PORT: 3003
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/cdsn
     volumes:
-      - ./services/spice/src:/app/src
+      - ./services/spice/src:/app/services/spice/src
+      - ./core/src:/app/core/src
     ports:
       - '3003:3003'
     networks:
@@ -90,8 +93,8 @@ services:
 
   files:
     build:
-      context: ./services/files
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: services/files/Dockerfile.dev
     container_name: cdsn-files-dev
     restart: unless-stopped
     environment:
@@ -100,7 +103,8 @@ services:
       UPLOAD_DIR: /app/uploads
       MAX_FILE_SIZE_MB: 50
     volumes:
-      - ./services/files/src:/app/src
+      - ./services/files/src:/app/services/files/src
+      - ./core/src:/app/core/src
       - files-uploads:/app/uploads
     ports:
       - '3004:3004'
@@ -112,15 +116,16 @@ services:
 
   schematic:
     build:
-      context: ./services/schematic
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: services/schematic/Dockerfile.dev
     container_name: cdsn-schematic-dev
     restart: unless-stopped
     environment:
       PORT: 3005
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/cdsn
     volumes:
-      - ./services/schematic/src:/app/src
+      - ./services/schematic/src:/app/services/schematic/src
+      - ./core/src:/app/core/src
     ports:
       - '3005:3005'
     networks:
@@ -131,8 +136,8 @@ services:
 
   analysis:
     build:
-      context: ./services/analysis
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: services/analysis/Dockerfile.dev
     container_name: cdsn-analysis-dev
     restart: unless-stopped
     environment:
@@ -141,7 +146,8 @@ services:
       SCHEMATIC_URL: http://schematic:3005
       SPICE_URL: http://spice:3003
     volumes:
-      - ./services/analysis/src:/app/src
+      - ./services/analysis/src:/app/services/analysis/src
+      - ./core/src:/app/core/src
     ports:
       - '3006:3006'
     networks:
@@ -152,15 +158,16 @@ services:
 
   arduino:
     build:
-      context: ./services/arduino
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: services/arduino/Dockerfile.dev
     container_name: cdsn-arduino-dev
     restart: unless-stopped
     environment:
       PORT: 3007
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/cdsn
     volumes:
-      - ./services/arduino/src:/app/src
+      - ./services/arduino/src:/app/services/arduino/src
+      - ./core/src:/app/core/src
     ports:
       - '3007:3007'
     networks:
@@ -171,8 +178,8 @@ services:
 
   gateway:
     build:
-      context: ./gateway
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: gateway/Dockerfile.dev
     container_name: cdsn-gateway-dev
     restart: unless-stopped
     environment:
@@ -186,7 +193,7 @@ services:
       ARDUINO_URL: http://arduino:3007
       CORS_ORIGIN: http://localhost:5173
     volumes:
-      - ./gateway/src:/app/src
+      - ./gateway/src:/app/gateway/src
     ports:
       - '3000:3000'
     networks:

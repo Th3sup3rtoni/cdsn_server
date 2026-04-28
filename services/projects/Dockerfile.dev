@@ -1,5 +1,19 @@
 FROM node:24-alpine
+
+RUN apk add --no-cache tzdata && \
+    cp /usr/share/zoneinfo/Europe/Moscow /etc/localtime && \
+    echo "Europe/Moscow" > /etc/timezone
+
+ENV TZ=Europe/Moscow
+
 WORKDIR /app
-COPY package.json .
-RUN npm install
+
+COPY package.json package-lock.json ./
+COPY core ./core
+COPY services/projects ./services/projects
+
+RUN npm install --workspace=@cdsn/core --workspace=@cdsn/projects
+
+WORKDIR /app/services/projects
+
 CMD ["npm", "run", "dev"]

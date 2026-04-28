@@ -5,7 +5,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../../env/spice.env') });
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { Pool } from 'pg';
-import { spiceRoutes } from './routes/spice.routes.js';
+import { spiceRoutes } from './routes/spice.routes';
 
 const app = Fastify({ logger: true });
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
