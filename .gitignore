@@ -1,0 +1,68 @@
+# ===== DOCUMENTATION =====
+/docs
+
+# ===== NODE MODULES =====
+**/node_modules/
+node_modules/
+
+# ===== ENVIRONMENT FILES =====
+**/.env
+**/.env.*
+**/.development.env
+**/.production.env
+!**/.env.example
+**/env
+
+# ===== BUILD & DIST =====
+**/dist/
+**/build/
+
+# ===== LOGS =====
+**/*.log
+**/*.log.txt
+**/*.gz
+
+# ===== DATABASE =====
+**/*.nosql
+**/*.db
+**/*.sqlite
+sql/users/create_service_users.*.sql
+
+# ===== KEYS & SECRETS =====
+**/keys/
+**/certificates/
+**/*.pem
+**/*.key
+
+# ===== TEMP & CACHE =====
+**/.cache/
+**/tmp/
+**/.tmp/
+
+# ===== IDE & EDITOR =====
+.vscode/
+.docker/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== KUBERNETES =====
+kubernetes/
+kubernetes/secrets/
+k8s/secrets/
+scripts/secrets/k8s-secrets-*.sh
+scripts/k8s/k8s-secrets-*.sh
+scripts/configmaps/
+scripts/k8s
+
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== SPECIFIC =====
+/mail/docker-data/
+/ci/gitlab-runner/
+
+

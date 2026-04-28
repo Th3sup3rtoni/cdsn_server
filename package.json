@@ -1,0 +1,19 @@
+{
+  "name": "cdsn",
+  "version": "0.2.0",
+  "private": true,
+  "workspaces": [
+    "core",
+    "gateway",
+    "services/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "db:migrate": "docker exec -i cdsn-postgres psql -U postgres -d cdsn",
+    "check:updates": "npx npm-check-updates --workspaces",
+    "check:updates:root": "npx npm-check-updates"
+  }
+}
