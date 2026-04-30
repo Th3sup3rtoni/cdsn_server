@@ -1,6 +1,15 @@
 import { Pool } from 'pg';
 
-// Models
+/**
+ * SQL-запросы сервиса spice.
+ * Структура БД:
+ *   spice_models        — SPICE-модель компонента (SHOCKLEY / EBERS_MOLL / MOSFET_L1)
+ *   spice_measurements  — загруженные измерения { v, i }[] в JSONB
+ *   spice_parameters    — фитированные/ручные параметры модели
+ *   spice_fit_jobs      — журнал запусков фитинга с результатом и статусом
+ */
+
+/** Возвращает все SPICE-модели, опционально отфильтрованные по component_id. */
 export async function getModels(pool: Pool, component_id?: string) {
   if (component_id) {
     const res = await pool.query('SELECT * FROM spice_models WHERE component_id=$1 ORDER BY created_at DESC', [component_id]);
@@ -10,6 +19,7 @@ export async function getModels(pool: Pool, component_id?: string) {
   return res.rows;
 }
 
+/** Возвращает модель с параметрами и заголовками измерений (без самих точек). */
 export async function getModelById(pool: Pool, id: string) {
   const model = await pool.query('SELECT * FROM spice_models WHERE id=$1', [id]);
   if (!model.rows[0]) return null;
@@ -18,6 +28,7 @@ export async function getModelById(pool: Pool, id: string) {
   return { ...model.rows[0], parameters: params.rows, measurements: measurements.rows };
 }
 
+/** Создаёт новую SPICE-модель для компонента. model_type: SHOCKLEY | EBERS_MOLL | MOSFET_L1. */
 export async function createModel(pool: Pool, component_id: string, model_type: string) {
   const res = await pool.query(
     'INSERT INTO spice_models (component_id, model_type) VALUES ($1,$2) RETURNING *',
@@ -31,7 +42,7 @@ export async function deleteModel(pool: Pool, id: string) {
   return res.rows[0] || null;
 }
 
-// Measurements
+/** Возвращает все наборы измерений для модели (включая JSONB-данные точек). */
 export async function getMeasurements(pool: Pool, model_id: string) {
   const res = await pool.query('SELECT * FROM spice_measurements WHERE model_id=$1', [model_id]);
   return res.rows;

@@ -25,3 +25,8 @@ export async function getRunById(pool: Pool, id: string) {
   const res = await pool.query('SELECT * FROM analysis_runs WHERE id=$1', [id]);
   return res.rows[0] || null;
 }
+
+export async function deleteRunById(pool: Pool, id: string) {
+  const res = await pool.query('DELETE FROM analysis_runs WHERE id=$1 RETURNING id', [id]);
+  return res.rowCount > 0;
+}

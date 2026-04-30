@@ -2,6 +2,14 @@ import { FastifyInstance } from 'fastify';
 import { Pool } from 'pg';
 import * as q from '../db/projects.queries';
 
+/**
+ * Регистрирует CRUD-маршруты для проектов.
+ * GET    /projects          — список всех проектов
+ * GET    /projects/:id      — один проект по UUID
+ * POST   /projects          — создать проект { name, decimal_number }
+ * PUT    /projects/:id      — обновить проект
+ * DELETE /projects/:id      — удалить проект
+ */
 export async function projectRoutes(app: FastifyInstance, pool: Pool) {
   app.get('/projects', async (req, reply) => {
     const rows = await q.getAllProjects(pool);

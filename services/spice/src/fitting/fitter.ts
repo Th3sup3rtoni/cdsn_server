@@ -2,15 +2,30 @@ import { nelderMead } from './nelderMead';
 import { differentialEvolution } from './differentialEvolution';
 import { getModelFunctions, Point } from './models';
 
+/** Поддерживаемые алгоритмы фитинга SPICE-параметров. */
 export type Algorithm = 'nelder-mead' | 'lm' | 'de';
 
+/** Результат фитинга: найденные параметры + метаданные оптимизации. */
 export interface FitResult {
   algorithm: Algorithm;
+  /** Параметры модели с именами и единицами (например, Is=1e-12 А, n=1.5). */
   params: { name: string; value: number; unit: string }[];
+  /** Итоговое значение MSE-ошибки. */
   cost: number;
+  /** Число выполненных итераций оптимизатора. */
   iterations: number;
 }
 
+/**
+ * Запускает фитинг SPICE-параметров по измеренным точкам (v, i).
+ * Выбирает алгоритм: 'nelder-mead', 'de' (дифференциальная эволюция),
+ * или 'lm' (Левенберг-Марквардт; при ошибке fallback на nelder-mead).
+ *
+ * @param modelType - тип модели: SHOCKLEY | EBERS_MOLL | MOSFET_L1
+ * @param points - массив измеренных точек { v, i }
+ * @param algorithm - алгоритм оптимизации
+ * @returns FitResult с найденными параметрами
+ */
 export function fitModel(
   modelType: string,
   points: Point[],
@@ -68,6 +83,12 @@ export function fitModel(
   };
 }
 
+/**
+ * Реализация метода Левенберга-Марквардта без внешних зависимостей.
+ * Строит якобиан через конечные разности, решает (JtJ + λI)δ = Jtr
+ * методом Гаусса с частичным выбором ведущего элемента.
+ * При успешном шаге λ делится на 3, при неудачном — умножается на 3.
+ */
 function levenbergMarquardt(
   points: Point[],
   fn: (x: number, params: number[]) => number,
@@ -147,6 +168,10 @@ function levenbergMarquardt(
   return { params, cost, iterations: iter };
 }
 
+/**
+ * Вычисляет ток для одной точки по типу модели и вектору параметров.
+ * Используется якобианом LM для расчёта невязок.
+ */
 function fitModelPoint(modelType: string, v: number, params: number[]): number {
   const Vt = 0.02585;
   switch (modelType) {

@@ -1,0 +1,574 @@
+{
+  "info": {
+    "name": "CDSN API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://localhost:3000/api" }
+  ],
+  "item": [
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Get all projects",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/projects", "host": ["{{base}}"], "path": ["projects"] }
+          }
+        },
+        {
+          "name": "Get project by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/projects/:id", "host": ["{{base}}"], "path": ["projects", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Create project",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/projects", "host": ["{{base}}"], "path": ["projects"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"My Project\",\n  \"decimal_number\": \"ABCD.123456.001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update project",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{base}}/projects/:id", "host": ["{{base}}"], "path": ["projects", ":id"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Project\",\n  \"decimal_number\": \"ABCD.123456.002\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete project",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/projects/:id", "host": ["{{base}}"], "path": ["projects", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Library",
+      "item": [
+        {
+          "name": "Get component types",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/library/types", "host": ["{{base}}"], "path": ["library", "types"] }
+          }
+        },
+        {
+          "name": "Get all components",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/library/components?type=BJT&project_id=1",
+              "host": ["{{base}}"],
+              "path": ["library", "components"],
+              "query": [
+                { "key": "type", "value": "BJT", "disabled": true },
+                { "key": "project_id", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get component by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/library/components/:id", "host": ["{{base}}"], "path": ["library", "components", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Create component",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/library/components", "host": ["{{base}}"], "path": ["library", "components"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"BJT\",\n  \"name\": \"BC547\",\n  \"description\": \"NPN transistor\",\n  \"manufacturer\": \"Fairchild\",\n  \"part_number\": \"BC547\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update component",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{base}}/library/components/:id", "host": ["{{base}}"], "path": ["library", "components", ":id"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"BJT\",\n  \"name\": \"BC547B\",\n  \"description\": \"NPN transistor updated\",\n  \"manufacturer\": \"Fairchild\",\n  \"part_number\": \"BC547B\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete component",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/library/components/:id", "host": ["{{base}}"], "path": ["library", "components", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Get component specs",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/library/components/:id/specs", "host": ["{{base}}"], "path": ["library", "components", ":id", "specs"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Add spec to component",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/library/components/:id/specs", "host": ["{{base}}"], "path": ["library", "components", ":id", "specs"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"Vce_max\",\n  \"value\": \"45\",\n  \"unit\": \"V\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update spec",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{base}}/library/components/:id/specs/:specId", "host": ["{{base}}"], "path": ["library", "components", ":id", "specs", ":specId"], "variable": [{ "key": "id", "value": "1" }, { "key": "specId", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"Vce_max\",\n  \"value\": \"50\",\n  \"unit\": \"V\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete spec",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/library/components/:id/specs/:specId", "host": ["{{base}}"], "path": ["library", "components", ":id", "specs", ":specId"], "variable": [{ "key": "id", "value": "1" }, { "key": "specId", "value": "1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SPICE",
+      "item": [
+        {
+          "name": "Get all models",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/spice/models?component_id=1",
+              "host": ["{{base}}"],
+              "path": ["spice", "models"],
+              "query": [{ "key": "component_id", "value": "1", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Create model",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/spice/models", "host": ["{{base}}"], "path": ["spice", "models"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"component_id\": \"1\",\n  \"model_type\": \"BJT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get model by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/spice/models/:id", "host": ["{{base}}"], "path": ["spice", "models", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Delete model",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/spice/models/:id", "host": ["{{base}}"], "path": ["spice", "models", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Get measurements",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/spice/models/:id/measurements", "host": ["{{base}}"], "path": ["spice", "models", ":id", "measurements"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Add measurement",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/spice/models/:id/measurements", "host": ["{{base}}"], "path": ["spice", "models", ":id", "measurements"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Ic vs Vce @ Ib=1mA\",\n  \"points\": [\n    { \"v\": 0.0, \"i\": 0.0 },\n    { \"v\": 0.5, \"i\": 0.02 },\n    { \"v\": 1.0, \"i\": 0.04 },\n    { \"v\": 2.0, \"i\": 0.05 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete measurement",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/spice/models/:id/measurements/:mid", "host": ["{{base}}"], "path": ["spice", "models", ":id", "measurements", ":mid"], "variable": [{ "key": "id", "value": "1" }, { "key": "mid", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Run model fitting",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/spice/models/:id/fit", "host": ["{{base}}"], "path": ["spice", "models", ":id", "fit"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithm\": \"nelder-mead\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get fit job status",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/spice/models/:id/fit/:jobId", "host": ["{{base}}"], "path": ["spice", "models", ":id", "fit", ":jobId"], "variable": [{ "key": "id", "value": "1" }, { "key": "jobId", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Get parameters",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/spice/models/:id/parameters", "host": ["{{base}}"], "path": ["spice", "models", ":id", "parameters"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Update parameter",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{base}}/spice/models/:id/parameters/:pid", "host": ["{{base}}"], "path": ["spice", "models", ":id", "parameters", ":pid"], "variable": [{ "key": "id", "value": "1" }, { "key": "pid", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 0.026\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "Upload file",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/files/upload", "host": ["{{base}}"], "path": ["files", "upload"] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "entity_type", "value": "project", "type": "text" },
+                { "key": "entity_id", "value": "1", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List files",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/files/list?entity_type=project&entity_id=1",
+              "host": ["{{base}}"],
+              "path": ["files", "list"],
+              "query": [
+                { "key": "entity_type", "value": "project" },
+                { "key": "entity_id", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download file",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/files/download/:id", "host": ["{{base}}"], "path": ["files", "download", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Delete file",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/files/:id", "host": ["{{base}}"], "path": ["files", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schematic",
+      "item": [
+        {
+          "name": "Get all schematics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/schematic/schematics?project_id=1",
+              "host": ["{{base}}"],
+              "path": ["schematic", "schematics"],
+              "query": [{ "key": "project_id", "value": "1", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Create schematic",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/schematic/schematics", "host": ["{{base}}"], "path": ["schematic", "schematics"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"1\",\n  \"name\": \"Main schematic\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get schematic by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/schematic/schematics/:id", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Update schematic meta",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{base}}/schematic/schematics/:id", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated schematic\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete schematic",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/schematic/schematics/:id", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Bulk replace nodes",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{base}}/schematic/schematics/:id/nodes", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id", "nodes"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"component_id\": \"1\", \"label\": \"Q1\", \"x\": 100, \"y\": 200 },\n  { \"component_id\": \"2\", \"label\": \"R1\", \"x\": 300, \"y\": 200 }\n]"
+            }
+          }
+        },
+        {
+          "name": "Add node",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/schematic/schematics/:id/nodes", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id", "nodes"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"component_id\": \"1\",\n  \"label\": \"Q1\",\n  \"x\": 100,\n  \"y\": 200\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete node",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/schematic/schematics/:id/nodes/:nodeId", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id", "nodes", ":nodeId"], "variable": [{ "key": "id", "value": "1" }, { "key": "nodeId", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Bulk replace connections",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{base}}/schematic/schematics/:id/connections", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id", "connections"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"from_node\": \"1\", \"to_node\": \"2\", \"label\": \"net1\" }\n]"
+            }
+          }
+        },
+        {
+          "name": "Add connection",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/schematic/schematics/:id/connections", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id", "connections"], "variable": [{ "key": "id", "value": "1" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_node\": \"1\",\n  \"to_node\": \"2\",\n  \"label\": \"net1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete connection",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/schematic/schematics/:id/connections/:cid", "host": ["{{base}}"], "path": ["schematic", "schematics", ":id", "connections", ":cid"], "variable": [{ "key": "id", "value": "1" }, { "key": "cid", "value": "1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analysis",
+      "item": [
+        {
+          "name": "DC Operating Point",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/analysis/dc-operating-point", "host": ["{{base}}"], "path": ["analysis", "dc-operating-point"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schematic_id\": \"1\",\n  \"supply_voltage\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Output Curves",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/analysis/output-curves", "host": ["{{base}}"], "path": ["analysis", "output-curves"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_id\": \"1\",\n  \"sweep\": {\n    \"param\": \"Vce\",\n    \"from\": 0,\n    \"to\": 5,\n    \"steps\": 100\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Reliability",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/analysis/reliability", "host": ["{{base}}"], "path": ["analysis", "reliability"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"component_id\": \"1\",\n  \"temperature_c\": 85,\n  \"stress_ratio\": 0.7\n}"
+            }
+          }
+        },
+        {
+          "name": "Get all runs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/analysis/runs?schematic_id=1",
+              "host": ["{{base}}"],
+              "path": ["analysis", "runs"],
+              "query": [{ "key": "schematic_id", "value": "1", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Get run by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/analysis/runs/:id", "host": ["{{base}}"], "path": ["analysis", "runs", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arduino",
+      "item": [
+        {
+          "name": "Get all devices",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base}}/arduino/devices", "host": ["{{base}}"], "path": ["arduino", "devices"] }
+          }
+        },
+        {
+          "name": "Register device",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/arduino/devices", "host": ["{{base}}"], "path": ["arduino", "devices"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Arduino Uno #1\",\n  \"endpoint_url\": \"http://192.168.1.100/data\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete device",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base}}/arduino/devices/:id", "host": ["{{base}}"], "path": ["arduino", "devices", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Poll device (pull readings)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/arduino/devices/:id/poll", "host": ["{{base}}"], "path": ["arduino", "devices", ":id", "poll"], "variable": [{ "key": "id", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Get readings",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/arduino/readings?device_id=1&limit=50",
+              "host": ["{{base}}"],
+              "path": ["arduino", "readings"],
+              "query": [
+                { "key": "device_id", "value": "1" },
+                { "key": "limit", "value": "50", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Push readings (from device)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base}}/arduino/readings", "host": ["{{base}}"], "path": ["arduino", "readings"] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"1\",\n  \"readings\": [\n    { \"sensor_type\": \"temperature\", \"value\": 25.3, \"unit\": \"C\" },\n    { \"sensor_type\": \"humidity\", \"value\": 61.0, \"unit\": \"%\" }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gateway",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:3000/health", "raw": "http://localhost:3000/health" }
+          }
+        }
+      ]
+    }
+  ]
+}

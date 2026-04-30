@@ -7,6 +7,14 @@ import * as q from '../db/files.queries';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 
+function buildContentDisposition(filename: string, dispositionType: 'attachment' | 'inline' = 'attachment') {
+  // Prevent header injection and keep a safe ASCII fallback.
+  const cleaned = filename.replace(/[\r\n"]/g, '_');
+  const asciiFallback = cleaned.replace(/[^\x20-\x7E]/g, '_');
+  const encoded = encodeURIComponent(cleaned);
+  return `${dispositionType}; filename="${asciiFallback}"; filename*=UTF-8''${encoded}`;
+}
+
 export async function fileRoutes(app: FastifyInstance, pool: Pool) {
   app.post('/upload', async (req, reply) => {
     const parts = req.parts();
@@ -55,6 +63,7 @@ export async function fileRoutes(app: FastifyInstance, pool: Pool) {
 
   app.get('/download/:id', async (req, reply) => {
     const { id } = req.params as { id: string };
+    const { inline, preview } = req.query as { inline?: string; preview?: string };
     const file = await q.getFileById(pool, id);
     if (!file) return reply.status(404).send({ error: 'File not found' });
 
@@ -62,7 +71,8 @@ export async function fileRoutes(app: FastifyInstance, pool: Pool) {
       return reply.status(404).send({ error: 'File missing on disk' });
     }
 
-    reply.header('Content-Disposition', `attachment; filename="${file.original_name}"`);
+    const isInline = inline === '1' || inline === 'true' || preview === '1' || preview === 'true';
+    reply.header('Content-Disposition', buildContentDisposition(file.original_name || 'file', isInline ? 'inline' : 'attachment'));
     reply.header('Content-Type', file.mime_type || 'application/octet-stream');
     return reply.send(fs.createReadStream(file.stored_path));
   });

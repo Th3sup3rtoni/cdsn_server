@@ -2,6 +2,19 @@ import { FastifyInstance } from 'fastify';
 import { Pool } from 'pg';
 import * as q from '../db/library.queries';
 
+/**
+ * Регистрирует маршруты библиотеки электронных компонентов.
+ * GET    /components              — список (фильтры: ?type=BJT&project_id=...)
+ * GET    /components/:id         — компонент + его спецификации
+ * POST   /components             — создать { type, name, ... }
+ * PUT    /components/:id         — обновить компонент
+ * DELETE /components/:id         — удалить компонент
+ * GET    /components/:id/specs   — спецификации компонента
+ * POST   /components/:id/specs   — добавить спецификацию { key, value, unit }
+ * PUT    /components/:id/specs/:specId  — обновить спецификацию
+ * DELETE /components/:id/specs/:specId  — удалить спецификацию
+ * GET    /types                  — список допустимых типов компонентов
+ */
 export async function libraryRoutes(app: FastifyInstance, pool: Pool) {
   app.get('/components', async (req) => {
     const { type, project_id } = req.query as { type?: string; project_id?: string };

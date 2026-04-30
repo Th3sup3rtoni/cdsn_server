@@ -1,3 +1,8 @@
+/**
+ * Точка входа сервиса projects (порт 3001).
+ * Управляет проектами цифровых двойников: CRUD по таблице projects.
+ * Подключается к PostgreSQL через DATABASE_URL из projects.env.
+ */
 import path from 'path';
 import dotenv from 'dotenv';
 dotenv.config({ path: path.resolve(__dirname, '../../../env/projects.env') });

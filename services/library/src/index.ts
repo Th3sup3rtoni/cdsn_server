@@ -1,3 +1,8 @@
+/**
+ * Точка входа сервиса library (порт 3002).
+ * Хранит библиотеку электронных компонентов (BJT, MOSFET, Zener и др.)
+ * с возможностью привязки к проекту и хранения произвольных спецификаций.
+ */
 import path from 'path';
 import dotenv from 'dotenv';
 dotenv.config({ path: path.resolve(__dirname, '../../../env/library.env') });

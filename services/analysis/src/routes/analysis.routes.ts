@@ -126,4 +126,11 @@ export async function analysisRoutes(app: FastifyInstance, pool: Pool) {
     if (!row) return reply.status(404).send({ error: 'Run not found' });
     return row;
   });
+
+  app.delete('/runs/:id', async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const deleted = await q.deleteRunById(pool, id);
+    if (!deleted) return reply.status(404).send({ error: 'Run not found' });
+    return reply.status(204).send();
+  });
 }
