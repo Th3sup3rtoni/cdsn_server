@@ -1,93 +1,132 @@
-# server
+# CDSN Server
 
+Бэкенд дипломного проекта **CDSN**: микросервисное API на **Node.js / TypeScript** с единым **HTTP gateway** и общей базой **PostgreSQL**. Используется для приложения работы со схемами, компонентной библиотекой, SPICE-подстройкой параметров (fits), симуляционным контуром через сервисы схемы и анализа, загрузкой файлов и сценарием Arduino.
 
+Монорепозиторий (npm workspaces): пакеты `core`, `gateway`, `services/*`.
 
-## Getting started
+**Репозиторий GitLab:** [https://gitlab.com/cdsn1/server](https://gitlab.com/cdsn1/server)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Стек и инфраструктура
 
-## Add your files
+| Компонент | Технологии |
+|-----------|-------------|
+| API | Fastify 5 |
+| Язык | TypeScript |
+| Контейнеры | Docker / Docker Compose |
+| БД | PostgreSQL 16 (скрипты инициализации из каталога `sql/`) |
+| Gateway | Обратный прокси с префиксом `/api/...` к микросервисам |
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+---
 
+## Архитектура сервисов
+
+Все входящие запросы принимает **gateway** (порт **3000**). Он пробрасывает трафик на нижестоящие сервисы.
+
+| Префикс API | Назначение | Порт (в Compose) |
+|-------------|------------|-------------------|
+| `/api/projects` | Управление проектами | 3001 |
+| `/api/library` | Компонентная библиотека | 3002 |
+| `/api/spice` | SPICE-модели, подстройка параметров | 3003 |
+| `/api/files` | Файлы (загрузка, ограничение размера настраивается) | 3004 |
+| `/api/schematic` | Логика схем | 3005 |
+| `/api/analysis` | Анализ (DC, кривые и связанная логика; обращение к schematic/spice по внутренним URL) | 3006 |
+| `/api/arduino` | Arduino-связка | 3007 |
+
+Переменные окружения с URL апстрим-сервисов задаются для gateway и для `analysis` в `docker-compose.yml` / `docker-compose.dev.yml`.
+
+---
+
+## Требования
+
+- **Docker** и **Docker Compose** (или Docker Compose V2 как подкоманда `docker compose`)
+- Для сборки локально без контейнеров: **Node.js** (ориентировочно версия совместима с Dockerfile `node:24-alpine`; для локали можно использовать актуальный LTS)
+
+---
+
+## Запуск (production Compose)
+
+Из корня репозитория:
+
+```bash
+npm run docker:up
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/cdsn1/server.git
-git branch -M main
-git push -uf origin main
+
+Или напрямую:
+
+```bash
+docker compose up --build
 ```
 
-## Integrate with your tools
+- API снаружи: **http://localhost:3000**
+- PostgreSQL: **localhost:5432** (пользователь/пароль/БД по умолчанию: `postgres` / `postgres` / `cdsn`)
 
-* [Set up project integrations](https://gitlab.com/cdsn1/server/-/settings/integrations)
+При первом старте контейнера Postgres выполняются SQL-файлы из каталога `sql/` в алфавитном порядке (инициализация схемы).
 
-## Collaborate with your team
+Остановка:
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```bash
+npm run docker:down
+```
 
-## Test and Deploy
+Логи:
 
-Use the built-in continuous integration in GitLab.
+```bash
+npm run docker:logs
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+---
 
-***
+## Разработка (hot reload)
 
-# Editing this README
+Используется отдельный compose-файл с монтированием исходников:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```bash
+docker compose -f docker-compose.dev.yml up --build
+```
 
-## Suggestions for a good README
+Сервисы получают суффикс имени с `-dev` в `container_name` (см. файл).
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Gateway по умолчанию разрешает CORS с **http://localhost:5173** (типичный порт для Vite-фронтенда); при необходимости измените переменную `CORS_ORIGIN` в compose.
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Сборка и скрипты npm (корень)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```bash
+npm install          # workspaces
+npm run build        # сборка всех пакетов из workspaces
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Вспомогательно:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- `npm run db:migrate` — зарезервировано под ручную выдачу SQL в контейнер Postgres (использовать при необходимости вместе с документацией вашей среды развёртывания).
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Отдельные сервисы собираются и запускаются через свои workspace-скрипты (`dev`, `build`, `start` в каждом `package.json`). Для локального запуска без Docker понадобятся файлы окружения в каталоге `env/` (см. загрузчик в `@cdsn/core`: `env/<имя-сервиса>.env`).
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Postman
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+В корне лежит коллекция **CDSN.postman_collection.json** — можно импортировать в Postman/Insomnia и дергать `http://localhost:3000` с нужными префиксами `/api/...`.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Связка с фронтендом
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Настройте клиент так, чтобы базовым URL был `http://localhost:3000`, а ресурсы запрашивались через перечисленные префиксы `/api/...`. Отдельно поднимите фронтенд (например, на порту **5173**), либо обновите `CORS_ORIGIN` под ваш домен и порт.
 
-## License
-For open source projects, say how it is licensed.
+---
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Авторство
+
+Компонент выполнен в рамках выпускной квалификационной работы (НИУ ВШЭ). Внешние контрибьюции для учебного репозитория не предполагаются; вопросы по коду можно оформлять через issues в GitLab после согласования с руководителем.
+
+---
+
+## Лицензия
+
+Текст лицензии — в файле [LICENSE](./LICENSE).
+
+**Кратко:** использование исходного кода **разрешено только для некоммерческих целей** (учёба, диплом/курсовая, личное обучение, академический разбор). **Коммерческое использование запрещено** без явного письменного разрешения правообладателя. Программа поставляется «как есть», без каких‑либо гарантий. Нормы вуза и закон могут добавлять отдельные ограничения на выпускную работу.
